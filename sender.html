@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>送礼物给ta</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background-image: url("images/sender-bg.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .form-box {
+            width: 100%;
+            max-width: 520px;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            padding: 35px;
+            color: white;
+        }
+
+        .form-box h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 32px;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 7px;
+            font-size: 16px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .choice-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 12px;
+        }
+
+        .choice {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 12px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .choice.selected {
+            border-color: #ffd54f;
+            background: rgba(255, 213, 79, 0.2);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        button {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        .next-btn, .submit-btn {
+            background: #c62828;
+            color: white;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+        }
+
+        .tip {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #ffe0b2;
+        }
+
+        .modal-mask {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-mask.show {
+            display: flex;
+        }
+
+        .modal {
+            width: 90%;
+            max-width: 520px;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            color: #333;
+        }
+
+        .modal h2 {
+            color: #c62828;
+            margin-bottom: 18px;
+        }
+
+        .modal video {
+            width: 100%;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+
+        .modal button {
+            background: #c62828;
+            color: white;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-box">
+    <h1>送礼物给ta</h1>
+
+    <!-- 第一步：送礼人信息 -->
+    <div class="step active" id="step1">
+        <label for="senderName">送礼人姓名</label>
+        <input type="text" id="senderName" placeholder="请输入你的姓名">
+
+        <label for="senderPhone">送礼人电话</label>
+        <input type="tel" id="senderPhone" placeholder="请输入你的电话">
+
+        <div class="buttons">
+            <button class="next-btn" onclick="goStep(2)">下一步</button>
+        </div>
+    </div>
+
+    <!-- 第二步：匿名或实名 -->
+    <div class="step" id="step2">
+        <label>请选择送礼方式</label>
+
+        <div class="choice-group">
+            <div class="choice" onclick="chooseType('anonymous')">匿名送礼</div>
+            <div class="choice" onclick="chooseType('real')">实名送礼</div>
+        </div>
+
+        <div class="buttons">
+            <button class="back-btn" onclick="goStep(1)">上一步</button>
+            <button class="next-btn" onclick="goStep(3)">下一步</button>
+        </div>
+    </div>
+
+    <!-- 第三步：收件人信息 -->
+    <div class="step" id="step3">
+        <label for="receiverName">收件人姓名</label>
+        <input type="text" id="receiverName" placeholder="姓名和电话至少填写一项">
+
+        <label for="receiverPhone">收件人电话</label>
+        <input type="tel" id="receiverPhone" placeholder="姓名和电话至少填写一项">
+
+        <p class="tip">收件人姓名和电话可以只填一个，也可以两个都填。</p>
+
+        <div class="buttons">
+            <button class="back-btn" onclick="goStep(2)">上一步</button>
+            <button class="next-btn" onclick="goStep(4)">下一步</button>
+        </div>
+    </div>
+
+    <!-- 第四步：礼物信息 -->
+    <div class="step" id="step4">
+        <label for="giftName">礼物名称</label>
+        <input type="text" id="giftName" placeholder="例如：圣诞巧克力">
+
+        <label for="giftAddress">送出地址</label>
+        <input type="text" id="giftAddress" placeholder="请输入送出地址">
+
+        <label for="giftDeliveryAddress">送到地址</label>
+        <input type="text" id="giftDeliveryAddress" placeholder="请输入送到地址">
+
+        <label for="giftMessage">礼物留言</label>
+        <textarea id="giftMessage" placeholder="写下你想对ta说的话"></textarea>
+
+        <div class="buttons">
+            <button class="back-btn" onclick="goStep(3)">上一步</button>
+            <button class="submit-btn" onclick="submitGift()">提交礼物</button>
+        </div>
+    </div>
+</div>
+
+<!-- 提交成功弹窗 -->
+<div class="modal-mask" id="successModal">
+    <div class="modal">
+        <h2>你的礼物已送出</h2>
+        <video controls>
+            <source src="videos/success.mp4" type="video/mp4">
+            你的浏览器不支持视频播放。
+        </video>
+        <button onclick="closeSuccessModal()">关闭</button>
+    </div>
+</div>
+
+<script>
+    let giftType = "";
+
+    function goStep(step) {
+        if (step === 2) {
+            const senderName = document.getElementById("senderName").value.trim();
+            const senderPhone = document.getElementById("senderPhone").value.trim();
+
+            if (!senderName || !senderPhone) {
+                alert("请填写送礼人姓名和电话。");
+                return;
+            }
+        }
+
+        if (step === 3) {
+            if (!giftType) {
+                alert("请先选择匿名送礼或实名送礼。");
+                return;
+            }
+        }
+
+        if (step === 4) {
+            const receiverName = document.getElementById("receiverName").value.trim();
+            const receiverPhone = document.getElementById("receiverPhone").value.trim();
+
+            if (!receiverName && !receiverPhone) {
+                alert("收件人姓名和电话至少填写一项。");
+                return;
+            }
+        }
+
+        document.querySelectorAll(".step").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        document.getElementById("step" + step).classList.add("active");
+    }
+
+    function chooseType(type) {
+        giftType = type;
+
+        document.querySelectorAll(".choice").forEach(item => {
+            item.classList.remove("selected");
+        });
+
+        event.currentTarget.classList.add("selected");
+    }
+
+    function submitGift() {
+        const giftName = document.getElementById("giftName").value.trim();
+        const giftAddress = document.getElementById("giftAddress").value.trim();
+        const giftDeliveryAddress = document.getElementById("giftDeliveryAddress").value.trim();
+        const giftMessage = document.getElementById("giftMessage").value.trim();
+
+        if (!giftName || !giftAddress || !giftDeliveryAddress) {
+            alert("请填写礼物名称、送出地址和送到地址。");
+            return;
+        }
+
+        const giftRecord = {
+            id: Date.now(),
+            senderName: document.getElementById("senderName").value.trim(),
+            senderPhone: document.getElementById("senderPhone").value.trim(),
+            giftType: giftType,
+            receiverName: document.getElementById("receiverName").value.trim(),
+            receiverPhone: document.getElementById("receiverPhone").value.trim(),
+            giftName: giftName,
+            giftAddress: giftAddress,
+            giftDeliveryAddress: giftDeliveryAddress,
+            giftMessage: giftMessage
+        };
+
+        const gifts = JSON.parse(localStorage.getItem("giftRecords") || "[]");
+        gifts.push(giftRecord);
+        localStorage.setItem("giftRecords", JSON.stringify(gifts));
+
+        document.getElementById("successModal").classList.add("show");
+    }
+
+   function closeSuccessModal() {
+    document.getElementById("successModal").classList.remove("show");
+    window.location.href = "animation.html";
+}
+
+</script>
+
+</body>
+</html>

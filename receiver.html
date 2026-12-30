@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>接收礼物</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background-image: url("images/receiver-bg.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .main-box {
+            text-align: center;
+            color: white;
+            padding: 45px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 20px;
+            backdrop-filter: blur(8px);
+        }
+
+        .main-box h1 {
+            font-size: 46px;
+            margin-bottom: 18px;
+        }
+
+        .main-box p {
+            font-size: 20px;
+            margin-bottom: 30px;
+        }
+
+        .query-btn {
+            border: none;
+            padding: 14px 38px;
+            font-size: 20px;
+            color: white;
+            background: linear-gradient(135deg, #b71c1c, #e53935);
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        .modal-mask {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-mask.show {
+            display: flex;
+        }
+
+        .modal {
+            width: 90%;
+            max-width: 520px;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            color: #333;
+            position: relative;
+        }
+
+        .modal h2 {
+            color: #c62828;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .tip {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #777;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .confirm-btn {
+            background: #c62828;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #e0e0e0;
+        }
+
+        .result-item {
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            line-height: 1.9;
+            background: #fff8f8;
+        }
+
+        .result-item strong {
+            color: #c62828;
+        }
+.delete-btn {
+    margin-top: 12px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #666;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.delete-btn:hover {
+    background: #444;
+}
+
+
+        .close-x {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            border: none;
+            background: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-box">
+    <h1>接收礼物</h1>
+    <p>输入收件人信息，查询你收到的礼物</p>
+    <button class="query-btn" onclick="openQueryModal()">查询我的礼物</button>
+</div>
+
+<!-- 查询弹窗 -->
+<div class="modal-mask" id="queryModal">
+    <div class="modal">
+        <button class="close-x" onclick="closeQueryModal()">×</button>
+        <h2>查询礼物信息</h2>
+
+        <label for="queryName">收件人姓名</label>
+        <input type="text" id="queryName" placeholder="姓名和电话至少填写一项">
+
+        <label for="queryPhone">收件人电话</label>
+        <input type="tel" id="queryPhone" placeholder="姓名和电话至少填写一项">
+
+        <p class="tip">只填姓名、只填电话，或者两个都填都可以。</p>
+
+        <div class="buttons">
+            <button class="cancel-btn" onclick="closeQueryModal()">取消</button>
+            <button class="confirm-btn" onclick="searchGift()">查询</button>
+        </div>
+    </div>
+</div>
+
+<!-- 结果弹窗 -->
+<div class="modal-mask" id="resultModal">
+    <div class="modal">
+        <button class="close-x" onclick="closeResultModal()">×</button>
+        <h2>你的礼物</h2>
+        <div id="resultContent"></div>
+
+     <div class="buttons">
+    <button class="cancel-btn" onclick="closeResultModal()">关闭</button>
+    <button class="confirm-btn" onclick="goHome()">返回主界面</button>
+</div>
+
+    </div>
+</div>
+
+<script>
+    function openQueryModal() {
+        document.getElementById("queryModal").classList.add("show");
+    }
+
+    function closeQueryModal() {
+        document.getElementById("queryModal").classList.remove("show");
+    }
+
+    function closeResultModal() {
+        document.getElementById("resultModal").classList.remove("show");
+    }
+
+    function searchGift() {
+        const name = document.getElementById("queryName").value.trim();
+        const phone = document.getElementById("queryPhone").value.trim();
+
+        if (!name && !phone) {
+            alert("请至少填写姓名或电话中的一项。");
+            return;
+        }
+
+        const gifts = JSON.parse(localStorage.getItem("giftRecords") || "[]");
+
+        const matchedGifts = gifts.filter(item => {
+            const nameMatch = name && item.receiverName === name;
+            const phoneMatch = phone && item.receiverPhone === phone;
+
+            if (name && phone) {
+                return nameMatch && phoneMatch;
+            }
+
+            return nameMatch || phoneMatch;
+        });
+
+        closeQueryModal();
+
+        const resultContent = document.getElementById("resultContent");
+
+        if (matchedGifts.length === 0) {
+            resultContent.innerHTML = `
+                <p>暂时没有查询到对应的礼物记录。</p>
+                <p>请检查姓名或电话是否填写正确。</p>
+            `;
+        } else {
+          resultContent.innerHTML = matchedGifts.map(item => {
+    const senderText = item.giftType === "anonymous"
+        ? "匿名送礼人"
+        : item.senderName;
+
+    return `
+        <div class="result-item">
+            <p><strong>礼物名称：</strong>${item.giftName}</p>
+            <p><strong>送礼人：</strong>${senderText}</p>
+            <p><strong>送出地址：</strong>${item.giftAddress}</p>
+            <p><strong>送到地址：</strong>${item.giftDeliveryAddress}</p>
+            <p><strong>礼物留言：</strong>${item.giftMessage || "无"}</p>
+            <button class="delete-btn" onclick="deleteGift(${item.id})">删除这条记录</button>
+        </div>
+    `;
+}).join("");
+
+        }
+
+        document.getElementById("resultModal").classList.add("show");
+    }
+function goHome() {
+    window.location.href = "animation.html";
+}
+function deleteGift(id) {
+    const confirmDelete = confirm("确定要删除这条礼物记录吗？");
+
+    if (!confirmDelete) {
+        return;
+    }
+
+    let gifts = JSON.parse(localStorage.getItem("giftRecords") || "[]");
+
+    gifts = gifts.filter(item => item.id !== id);
+
+    localStorage.setItem("giftRecords", JSON.stringify(gifts));
+
+    alert("删除成功！");
+
+    // 删除后重新查询当前信息
+    searchGift();
+}
+
+
+</script>
+
+</body>
+</html>
